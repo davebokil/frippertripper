@@ -178,12 +178,17 @@ function shiftedFreq(freq: number) {
   return freq * Math.pow(2, octave.value)
 }
 
-function attackVoice(voice: Voice, freq: number, peak: number) {
+function attackVoice(voice: Voice, freq: number, peak: number, resetFromZero = false) {
   if (!ctx) return
   const now = ctx.currentTime
   voice.osc.frequency.setValueAtTime(shiftedFreq(freq), now)
   voice.gain.gain.cancelScheduledValues(now)
-  voice.gain.gain.setValueAtTime(voice.gain.gain.value, now)
+  // poly voices can be reused before their previous release ramp has finished (a "free"
+  // voice slot, or one stolen from an active note) — if we started the ramp from
+  // whatever gain the voice still has, a long attack could sound instant on a voice
+  // that was already loud. Mono legato deliberately keeps continuing from the current
+  // level instead, so this only applies when the caller asks for it.
+  voice.gain.gain.setValueAtTime(resetFromZero ? 0 : voice.gain.gain.value, now)
   voice.gain.gain.linearRampToValueAtTime(peak, now + Math.max(attack.value, 0.001))
   voice.gain.gain.linearRampToValueAtTime(peak * sustain.value, now + attack.value + Math.max(decay.value, 0.001))
 }
@@ -236,7 +241,7 @@ function polyNoteOn(id: string, freq: number) {
   voice.noteId = id
   voice.freq = freq
   voice.triggeredAt = ctx!.currentTime
-  attackVoice(voice, freq, POLY_VOICE_PEAK)
+  attackVoice(voice, freq, POLY_VOICE_PEAK, true)
   syncPolyActiveIds()
 }
 

@@ -86,7 +86,11 @@ function draw(time: number) {
         freqData = new Uint8Array(analyser.frequencyBinCount)
       }
       analyser.getByteFrequencyData(freqData)
-      target = bandLevel(freqData, blob.bandStart, blob.bandEnd)
+      // a band average is diluted by all the near-silent bins around a single note's
+      // harmonics, so a lone voice reads much quieter than the raw level suggests --
+      // only echo repeats stacking up ever pushed it high enough to show. A sqrt
+      // curve boosts the quiet end so normal playing (not just echo buildup) is visible.
+      target = Math.sqrt(bandLevel(freqData, blob.bandStart, blob.bandEnd))
     }
 
     // asymmetric ballistics: swells quickly with the sound, settles back slowly

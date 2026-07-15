@@ -1,0 +1,21 @@
+{
+  "name": "Frippertripper — Synth & Tape Echo Delay Looper",
+  "short_name": "Frippertripper",
+  "description": "A single-oscillator synth into a tape-echo delay, built for Frippertronics-style looping.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#17181a",
+  "theme_color": "#17181a",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
