@@ -1,4 +1,4 @@
 User-Agent: *
 Disallow:
 
-Sitemap: http://frippertripper.davebokil.com/sitemap.xml
+Sitemap: https://frippertripper.davebokil.com/sitemap.xml

@@ -7,8 +7,8 @@ useHead({
         '@context': 'https://schema.org',
         '@type': 'MusicApplication',
         name: 'Frippertripper',
-        url: 'http://frippertripper.davebokil.com',
-        image: 'http://frippertripper.davebokil.com/og-image.jpg',
+        url: 'https://frippertripper.davebokil.com',
+        image: 'https://frippertripper.davebokil.com/og-image.jpg',
         description:
           'A single-oscillator synth into a tape-echo delay, built for Frippertronics-style looping. Runs entirely in the browser on the Web Audio API.',
         applicationCategory: 'MusicApplication',

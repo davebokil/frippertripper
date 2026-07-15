@@ -1,5 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-const siteUrl = 'http://frippertripper.davebokil.com'
+const siteUrl = 'https://frippertripper.davebokil.com'
 const siteName = 'Frippertripper'
 const title = 'Frippertripper — Free Browser Synth & Tape Echo Looper'
 const description =
