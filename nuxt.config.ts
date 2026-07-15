@@ -1,5 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-const siteUrl = 'https://frippertripper.vercel.app'
+const siteUrl = 'http://frippertripper.davebokil.com'
 const siteName = 'Frippertripper'
 const title = 'Frippertripper — Free Browser Synth & Tape Echo Looper'
 const description =
@@ -61,6 +61,18 @@ export default defineNuxtConfig({
         { name: 'twitter:description', content: description },
         { name: 'twitter:image', content: ogImage },
         { name: 'twitter:image:alt', content: 'Frippertripper — a rack-mounted synth and tape echo delay unit' }
+      ],
+      script: [
+        {
+          src: 'https://www.googletagmanager.com/gtag/js?id=G-8DK9CXHBN1',
+          async: true
+        },
+        {
+          innerHTML: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-8DK9CXHBN1');`
+        }
       ]
     }
   }
