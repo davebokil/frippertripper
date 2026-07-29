@@ -4,7 +4,7 @@ const pressedKeys = ref<Set<string>>(new Set())
 let listening = false
 
 export function useComputerKeyboard() {
-  const { noteOn, noteOff } = useAudioEngine()
+  const { noteOn, noteOff, primeAudioContext } = useAudioEngine()
   const layout = useQwertyLayout()
 
   function keyToNoteId(key: string) {
@@ -42,6 +42,7 @@ export function useComputerKeyboard() {
 
   function start() {
     if (listening || !import.meta.client) return
+    primeAudioContext()
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)
     listening = true

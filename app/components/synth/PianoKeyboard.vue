@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { useNoteRange } from '~/composables/useNoteFrequency'
 
-const { noteOn, noteOff, activeNoteIds } = useAudioEngine()
+const { noteOn, noteOff, activeNoteIds, primeAudioContext } = useAudioEngine()
 const { pressedKeys, start, stop } = useComputerKeyboard()
 
 const notes = useNoteRange()
 const whiteNotes = computed(() => notes.filter((n) => !n.isSharp))
-const WHITE_KEY_WIDTH = 40
-const BLACK_KEY_WIDTH = 26
+const MIN_WHITE_KEY_WIDTH = 26
+// black key width as a fraction of a white key's width, matched to the old fixed 30/46 proportion
+const BLACK_KEY_RATIO = 0.65
+
+const whiteWidthPct = computed(() => 100 / whiteNotes.value.length)
+const blackWidthPct = computed(() => whiteWidthPct.value * BLACK_KEY_RATIO)
 
 const whiteIndexByMidi = new Map<number, number>()
 whiteNotes.value.forEach((n, i) => whiteIndexByMidi.set(n.midi, i))
@@ -17,8 +21,8 @@ const blackNotes = computed(() =>
     .filter((n) => n.isSharp)
     .map((n) => {
       const precedingWhiteIndex = whiteIndexByMidi.get(n.midi - 1) ?? 0
-      const left = (precedingWhiteIndex + 1) * WHITE_KEY_WIDTH - BLACK_KEY_WIDTH / 2
-      return { ...n, left }
+      const leftPct = (precedingWhiteIndex + 1) * whiteWidthPct.value - blackWidthPct.value / 2
+      return { ...n, leftPct }
     })
 )
 
@@ -35,20 +39,22 @@ function isActive(note: (typeof notes)[number]) {
   return note.qwertyKey !== undefined && pressedKeys.value.has(note.qwertyKey)
 }
 
-onMounted(start)
+onMounted(() => {
+  primeAudioContext()
+  start()
+})
 onUnmounted(stop)
 </script>
 
 <template>
   <div class="keyboard-wrap">
-    <div class="keyboard" :style="{ width: whiteNotes.length * WHITE_KEY_WIDTH + 'px' }">
+    <div class="keyboard" :style="{ minWidth: whiteNotes.length * MIN_WHITE_KEY_WIDTH + 'px' }">
       <button
         v-for="note in whiteNotes"
         :key="note.id"
         type="button"
         class="key white"
         :class="{ active: isActive(note) }"
-        :style="{ width: WHITE_KEY_WIDTH + 'px' }"
         @pointerdown="handleDown(note)"
         @pointerup="handleUp(note)"
         @pointerleave="handleUp(note)"
@@ -63,7 +69,7 @@ onUnmounted(stop)
         type="button"
         class="key black"
         :class="{ active: isActive(note) }"
-        :style="{ left: note.left + 'px', width: BLACK_KEY_WIDTH + 'px' }"
+        :style="{ left: note.leftPct + '%', width: blackWidthPct + '%' }"
         @pointerdown="handleDown(note)"
         @pointerup="handleUp(note)"
         @pointerleave="handleUp(note)"
@@ -84,7 +90,9 @@ onUnmounted(stop)
 
 .keyboard {
   position: relative;
-  height: 130px;
+  display: flex;
+  width: 100%;
+  height: 148px;
   touch-action: none;
 }
 
@@ -97,10 +105,11 @@ onUnmounted(stop)
 }
 
 .key.white {
-  height: 130px;
+  flex: 1 1 0;
+  height: 148px;
   background: linear-gradient(180deg, var(--paper) 0%, var(--paper-dim) 100%);
   border-radius: 0 0 4px 4px;
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
@@ -116,7 +125,7 @@ onUnmounted(stop)
 .key.black {
   position: absolute;
   top: 0;
-  height: 82px;
+  height: 94px;
   z-index: 2;
   background: linear-gradient(180deg, var(--metal-700) 0%, var(--metal-950) 100%);
   border-radius: 0 0 3px 3px;

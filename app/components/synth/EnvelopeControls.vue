@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// this one EG drives both the VCF (via Filter's Env Amount) and the VCA (via VCA's Env/Gate switch)
 const { attack, decay, sustain, release } = useAudioEngine()
 
 function formatSeconds(v: number) {
@@ -8,12 +9,12 @@ function formatSeconds(v: number) {
 
 <template>
   <div class="control-group">
-    <div class="control-group-label label">Envelope</div>
+    <div class="control-group-label label">Env</div>
     <div class="control-row">
-      <Knob v-model="attack" :min="0.001" :max="3" log size="sm" label="Attack" unit="s" :formatter="formatSeconds" />
-      <Knob v-model="decay" :min="0.001" :max="3" log size="sm" label="Decay" unit="s" :formatter="formatSeconds" />
-      <Knob v-model="sustain" :min="0" :max="1" size="sm" label="Sustain" :decimals="2" />
-      <Knob v-model="release" :min="0.001" :max="5" log size="sm" label="Release" unit="s" :formatter="formatSeconds" />
+      <Slider compact v-model="attack" :min="0.001" :max="3" log label="A" unit="s" :formatter="formatSeconds" />
+      <Slider compact v-model="decay" :min="0.001" :max="3" log label="D" unit="s" :formatter="formatSeconds" />
+      <Slider compact v-model="sustain" :min="0" :max="1" label="S" :decimals="2" />
+      <Slider compact v-model="release" :min="0.001" :max="5" log label="R" unit="s" :formatter="formatSeconds" />
     </div>
   </div>
 </template>
@@ -33,6 +34,7 @@ function formatSeconds(v: number) {
 
 .control-row {
   display: flex;
-  gap: 1.1rem;
+  align-items: flex-end;
+  gap: 0.55rem;
 }
 </style>

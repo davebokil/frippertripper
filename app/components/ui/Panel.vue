@@ -2,21 +2,27 @@
 withDefaults(
   defineProps<{
     title?: string
+    compact?: boolean
   }>(),
-  { title: '' }
+  { title: '', compact: false }
 )
 </script>
 
 <template>
-  <section class="panel metal-surface">
+  <section class="panel metal-surface" :class="{ compact }">
     <div class="weathering" aria-hidden="true" />
     <div class="rivet rivet-tl" />
     <div class="rivet rivet-tr" />
     <div class="rivet rivet-bl" />
     <div class="rivet rivet-br" />
-    <h2 v-if="title" class="panel-title">
-      <span>{{ title }}</span>
-    </h2>
+    <div v-if="title || $slots.actions" class="panel-header">
+      <h2 v-if="title" class="panel-title">
+        <span>{{ title }}</span>
+      </h2>
+      <div v-if="$slots.actions" class="panel-actions">
+        <slot name="actions" />
+      </div>
+    </div>
     <div class="panel-body">
       <slot />
     </div>
@@ -26,6 +32,7 @@ withDefaults(
 <style scoped>
 .panel {
   position: relative;
+  min-width: 0;
   border-radius: 6px;
   padding: 1.75rem 1.5rem 1.5rem;
   box-shadow:
@@ -34,6 +41,18 @@ withDefaults(
     0 10px 24px var(--shadow-soft);
   border: 1px solid var(--metal-900);
   overflow: hidden;
+}
+
+.panel.compact {
+  padding: 1.1rem 1.1rem 0.9rem;
+}
+
+.panel.compact .panel-header {
+  margin-bottom: 0.6rem;
+}
+
+.panel.compact .panel-body {
+  gap: 0.75rem;
 }
 
 /* found-in-a-shed weathering: fine oxidation grain, bloom stains bleeding
@@ -57,10 +76,24 @@ withDefaults(
   background-size: 190px 190px, auto, auto, auto, auto, auto, auto;
 }
 
-.panel-title {
+.panel-header {
   position: relative;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin: 0 0 1.25rem;
+}
+
+.panel-actions {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.panel-title {
+  margin: 0;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--paper-dim);
@@ -80,6 +113,7 @@ withDefaults(
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  min-width: 0;
 }
 
 .rivet {

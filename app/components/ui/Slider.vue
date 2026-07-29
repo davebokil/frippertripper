@@ -12,13 +12,15 @@ const props = withDefaults(
     /** label for the max-value end (top of a vertical fader, right of a horizontal one) */
     endLabel?: string
     formatter?: (value: number) => string
+    compact?: boolean
   }>(),
   {
     unit: '',
     orientation: 'vertical',
     startLabel: '',
     endLabel: '',
-    formatter: undefined
+    formatter: undefined,
+    compact: false
   }
 )
 
@@ -83,31 +85,33 @@ const display = computed(() => (props.formatter ? props.formatter(props.modelVal
 </script>
 
 <template>
-  <div class="slider-unit" :class="orientation">
-    <div v-if="leadingLabel" class="edge-label label">{{ leadingLabel }}</div>
-    <div
-      ref="track"
-      class="slider-track"
-      role="slider"
-      tabindex="0"
-      :aria-valuemin="min"
-      :aria-valuemax="max"
-      :aria-valuenow="modelValue"
-      :aria-label="label"
-      @pointerdown="onPointerDown"
-      @keydown="onKeydown"
-    >
-      <div class="slider-groove" />
+  <div class="slider-unit" :class="[orientation, { compact }]">
+    <div class="slider-row">
+      <div v-if="leadingLabel" class="edge-label label">{{ leadingLabel }}</div>
       <div
-        class="slider-fill"
-        :style="orientation === 'vertical' ? { height: fraction * 100 + '%' } : { width: fraction * 100 + '%' }"
-      />
-      <div
-        class="slider-handle"
-        :style="orientation === 'vertical' ? { bottom: fraction * 100 + '%' } : { left: fraction * 100 + '%' }"
-      />
+        ref="track"
+        class="slider-track"
+        role="slider"
+        tabindex="0"
+        :aria-valuemin="min"
+        :aria-valuemax="max"
+        :aria-valuenow="modelValue"
+        :aria-label="label"
+        @pointerdown="onPointerDown"
+        @keydown="onKeydown"
+      >
+        <div class="slider-groove" />
+        <div
+          class="slider-fill"
+          :style="orientation === 'vertical' ? { height: fraction * 100 + '%' } : { width: fraction * 100 + '%' }"
+        />
+        <div
+          class="slider-handle"
+          :style="orientation === 'vertical' ? { bottom: fraction * 100 + '%' } : { left: fraction * 100 + '%' }"
+        />
+      </div>
+      <div v-if="trailingLabel" class="edge-label label">{{ trailingLabel }}</div>
     </div>
-    <div v-if="trailingLabel" class="edge-label label">{{ trailingLabel }}</div>
     <div class="slider-readout readout">{{ display }}<span v-if="unit" class="unit">{{ unit }}</span></div>
     <div class="slider-label label">{{ label }}</div>
   </div>
@@ -116,17 +120,24 @@ const display = computed(() => (props.formatter ? props.formatter(props.modelVal
 <style scoped>
 .slider-unit {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.4rem;
   user-select: none;
   touch-action: none;
 }
 
-.slider-unit.vertical {
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.vertical .slider-row {
   flex-direction: column;
 }
 
-.slider-unit.horizontal {
+.horizontal .slider-row {
   flex-direction: row;
 }
 
@@ -143,6 +154,20 @@ const display = computed(() => (props.formatter ? props.formatter(props.modelVal
 .horizontal .slider-track {
   width: 150px;
   height: 34px;
+}
+
+.vertical.compact .slider-track {
+  width: 18px;
+  height: 76px;
+}
+
+.horizontal.compact .slider-track {
+  width: 84px;
+  height: 18px;
+}
+
+.compact.slider-unit {
+  gap: 0.4rem;
 }
 
 .slider-track:focus-visible {
@@ -191,6 +216,16 @@ const display = computed(() => (props.formatter ? props.formatter(props.modelVal
   transform: translate(-50%, -50%);
 }
 
+.vertical.compact .slider-handle {
+  width: 16px;
+  height: 9px;
+}
+
+.horizontal.compact .slider-handle {
+  width: 9px;
+  height: 16px;
+}
+
 .edge-label {
   font-family: var(--font-mono);
   font-size: 0.85rem;
@@ -212,5 +247,13 @@ const display = computed(() => (props.formatter ? props.formatter(props.modelVal
 .slider-label {
   font-size: 0.6rem;
   color: var(--paper-dim);
+}
+
+.compact .slider-readout {
+  font-size: 0.58rem;
+}
+
+.compact .slider-label {
+  font-size: 0.54rem;
 }
 </style>

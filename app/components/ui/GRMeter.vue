@@ -6,8 +6,9 @@ const props = withDefaults(
     maxDb?: number
     segments?: number
     label?: string
+    compact?: boolean
   }>(),
-  { maxDb: 24, segments: 10, label: 'Attenuation' }
+  { maxDb: 24, segments: 10, label: 'Attenuation', compact: false }
 )
 
 const litCount = computed(() => {
@@ -27,7 +28,7 @@ const readout = computed(() => (props.reductionDb <= -0.05 ? props.reductionDb.t
 </script>
 
 <template>
-  <div class="gr-meter">
+  <div class="gr-meter" :class="{ compact }">
     <div class="gr-ladder">
       <span
         v-for="i in segments"
@@ -67,6 +68,16 @@ const readout = computed(() => (props.reductionDb <= -0.05 ? props.reductionDb.t
   background: #241c18;
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
   transition: background 0.05s linear, box-shadow 0.05s linear;
+}
+
+.compact .gr-ladder {
+  padding: 4px;
+  gap: 2px;
+}
+
+.compact .gr-seg {
+  width: 26px;
+  height: 6px;
 }
 
 .gr-seg.lit.green {

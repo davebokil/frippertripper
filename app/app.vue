@@ -10,7 +10,7 @@ useHead({
         url: 'https://frippertripper.davebokil.com',
         image: 'https://frippertripper.davebokil.com/og-image.jpg',
         description:
-          'A single-oscillator synth into a tape-echo delay, built for Frippertronics-style looping. Runs entirely in the browser on the Web Audio API.',
+          'A Roland SH-101-style analog synth voice into a tape-echo delay, built for Frippertronics-style looping. Runs entirely in the browser on the Web Audio API.',
         applicationCategory: 'MusicApplication',
         operatingSystem: 'Any (runs in a web browser)',
         browserRequirements: 'Requires JavaScript and the Web Audio API',
@@ -38,7 +38,7 @@ useHead({
         <header class="title-plate">
           <div class="title-plate-inner">
             <h1>Frippertripper</h1>
-            <p class="subtitle label">Synth &amp; Echo Delay Looper &middot; Serial No. FT&#8209;01</p>
+            <p class="subtitle label">Synth &amp; Echo Delay Looper</p>
           </div>
         </header>
 
@@ -64,11 +64,15 @@ useHead({
         Frippertripper is a free, browser-based synthesizer and tape-echo delay looper inspired by
         <strong>Frippertronics</strong> &mdash; the tape-loop technique guitarist Robert Fripp built from two
         reel-to-reel recorders to layer ambient, self-accompanying loops. Frippertripper recreates that workflow
-        with the Web Audio API: play a single-oscillator synth through a real-time echo delay and shape the result
-        with a built-in limiter, all live in your browser. No installation, plugins or account needed.
+        with the Web Audio API: play a Roland SH-101-style analog synth voice through a real-time echo delay and
+        shape the result with a built-in limiter, all live in your browser. No installation, plugins or account
+        needed.
       </p>
       <ul class="about-features label">
-        <li><strong>Synth</strong> &mdash; mono/poly voice, sine &amp; pulse waveforms, filter and envelope</li>
+        <li>
+          <strong>Synth</strong> &mdash; SH-101-style VCO (saw, pulse w/ PWM, sub-oscillator, noise), self-oscillating
+          24dB/oct filter, shared envelope, LFO and bender
+        </li>
         <li><strong>Echo delay looper</strong> &mdash; repeat time, feedback and dry/wet volume</li>
         <li><strong>Limiter</strong> &mdash; threshold, ceiling and gain-reduction metering</li>
       </ul>
@@ -94,7 +98,6 @@ useHead({
 }
 
 .title-plate {
-  align-self: center;
   background: linear-gradient(160deg, var(--metal-800), var(--metal-950));
   border: 1px solid var(--metal-900);
   border-radius: 4px;
@@ -121,56 +124,37 @@ useHead({
   text-align: center;
 }
 
+/* a single column: its width settles to the widest row (the synth panel), and
+   every other row - namely echo/limiter - stretches to match that same width
+   via the default grid stretch, instead of the viewport's width. Wrapped in
+   minmax(0, ...) so the track can still shrink below that preferred width on
+   narrow screens instead of overflowing - plain max-content ignores the
+   container and never shrinks. */
 .units {
   width: 100%;
-  max-width: 1180px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.75rem;
+  max-width: 1500px;
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
   justify-content: center;
-  align-items: flex-start;
+  gap: 1.1rem;
 }
 
 .units > * {
-  flex: 1 1 480px;
+  min-width: 0;
 }
 
 .left-column {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
   gap: 2rem;
+  min-width: 0;
 }
 
 .right-column {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
-}
-
-@media (min-width: 1198px) {
-  .rack {
-    align-items: flex-start;
-  }
-
-  .units {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-  }
-
-  .title-plate {
-    align-self: flex-start;
-  }
-
-  .title-plate-inner h1,
-  .subtitle {
-    text-align: left;
-  }
-
-  .hint {
-    align-self: center;
-    width: 100%;
-  }
+  gap: 1rem;
 }
 
 .loading {

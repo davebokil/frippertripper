@@ -20,9 +20,10 @@ function formatRepeat(v: number) {
 </script>
 
 <template>
-  <Panel title="Spätfolgen MK 1">
+  <Panel title="Spätfolgen MK 1" compact>
     <div class="echo-row">
       <Slider
+        compact
         v-model="echoRepeat"
         :min="0"
         :max="1"
@@ -36,13 +37,14 @@ function formatRepeat(v: number) {
         v-model="echoTime"
         :min="0"
         :max="4"
-        size="lg"
+        size="sm"
         label="Time"
         unit="s"
         :formatter="formatSeconds"
       />
 
       <Slider
+        compact
         v-model="echoVolume"
         :min="0"
         :max="1"
@@ -62,8 +64,8 @@ function formatRepeat(v: number) {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2.75rem;
+  gap: 1.5rem;
   flex-wrap: wrap;
-  padding: 0.5rem 0;
+  padding: 0.25rem 0;
 }
 </style>
